@@ -1,0 +1,12 @@
+package com.example.departmentmanagement;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class DepartmentmanagementApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(DepartmentmanagementApplication.class, args);
+    }
+}

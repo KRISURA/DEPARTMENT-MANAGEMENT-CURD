@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Department Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: #ffffff;
+            width: 700px;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: slideUp 0.7s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .menu {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .menu button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px rgba(0,0,0,0.25);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            transition: opacity 0.2s;
+        }
+
+        .save-btn:hover {
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f4f6f8;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .actions {
+            margin-top: 10px;
+        }
+
+        .actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-right: 6px;
+            color: #fff;
+        }
+
+        .edit {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>🏢 Department Management</h2>
+
+    <!-- MENU -->
+    <div class="menu">
+        <button onclick="showAdd()">➕ Add Department</button>
+        <button onclick="showList()">📋 View Departments</button>
+    </div>
+
+    <!-- ADD SECTION -->
+    <div id="addSection">
+        <input type="hidden" id="deptId">
+        <input type="text" id="name" placeholder="Department Name">
+        <button class="save-btn" onclick="saveDepartment()">Save Department</button>
+    </div>
+
+    <!-- LIST SECTION -->
+    <div id="listSection" class="hidden">
+        <ul id="deptList"></ul>
+    </div>
+</div>
+
+<script>
+    const api = "/departments";
+
+    function showAdd() {
+        document.getElementById("addSection").classList.remove("hidden");
+        document.getElementById("listSection").classList.add("hidden");
+        clearForm();
+    }
+
+    function showList() {
+        document.getElementById("addSection").classList.add("hidden");
+        document.getElementById("listSection").classList.remove("hidden");
+        loadDepartments();
+    }
+
+    function saveDepartment() {
+        const id = document.getElementById("deptId").value;
+        const dept = {
+            name: document.getElementById("name").value
+        };
+
+        if (id === "") {
+            fetch(api, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dept)
+            }).then(() => alert("Department Added"));
+        } else {
+            fetch(api + "/" + id, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dept)
+            }).then(() => alert("Department Updated"));
+        }
+
+        clearForm();
+    }
+
+    function loadDepartments() {
+        fetch(api)
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("deptList");
+                list.innerHTML = "";
+                data.forEach(d => {
+                    list.innerHTML += `
+                        <li>
+                            <b>${d.name}</b>
+                            <div class="actions">
+                                <button class="edit" onclick="editDepartment(${d.id}, '${d.name}')">Edit</button>
+                                <button class="delete" onclick="deleteDepartment(${d.id})">Delete</button>
+                            </div>
+                        </li>`;
+                });
+            });
+    }
+
+    function editDepartment(id, name) {
+        showAdd();
+        document.getElementById("deptId").value = id;
+        document.getElementById("name").value = name;
+    }
+
+    function deleteDepartment(id) {
+        fetch(api + "/" + id, { method: "DELETE" })
+            .then(() => loadDepartments());
+    }
+
+    function clearForm() {
+        document.getElementById("deptId").value = "";
+        document.getElementById("name").value = "";
+    }
+</script>
+
+</body>
+</html>
